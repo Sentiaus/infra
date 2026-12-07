@@ -2648,3 +2648,9 @@
 Average request duration goes up as the number of virtual users also increases. With how k6 arranges the requests, VUs will make requests concurrently, and keep hitting the same endpoint repeatedly. There was little variance in requests made per level. Conversely there was a clear positive correlation in the time it took for a request to be completed with the number of VUs in the test. This is likely because the server was running on the CPU. Because of this, and the fact that the requests made to the server are not asynchronous, every request gets routed to one of the threads in the threadpool. However, there are a limited number of threads on the CPU, thus if all the threads are active, the next requests become queued up, and the server takes time to respond.
 
 The bottleneck is a limited amount of resources that can be used to process a request and a lack of caching (the requests were all using the exact same image).
+
+## Verifying usage with 1 VU
+![alt text](image.png)
+When testing with 1 VU I was able to see the usage of threads went up to 17 immediately, although it never budged likely due to competing resources with the rest of my processes.
+
+I lowered the number of threads the model inference/evaluation could use to 1 thread. I believe that if we were to lower evaluations to 1 thread, then the max throughput capacity should stay the same. Seeing as only 1 eval can happen at a time, if a request is constantly being fired, then the throughput for each run, should be about the same for each test.
